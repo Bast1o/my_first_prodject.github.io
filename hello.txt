@@ -1,1 +1,55 @@
-Hello.txt
+#!/bin/bash
+
+dir="$PWD/home"
+
+if [ ! -d "$dir" ]; then
+    echo "Каталог не существует"
+    exit 1
+fi
+
+cd "$dir" || exit 1
+
+# Проверка количества аргументов
+if [ "$#" -ne 1 ]; then
+    echo "Использование: $0 имя_файла"
+    exit 1
+fi
+
+filename="$1"
+
+if [ -z "$filename" ] || [ -e "$filename" ] || [ -L "$filename" ] || [[ "$filename" = */* ]]; then
+    echo "Недопустимое имя или файл уже существует"
+    exit 1
+fi
+
+touch -- "$filename" || exit 1
+
+# Проверка создания файла
+if [ -f "$filename" ]; then
+    echo "Файл $filename успешно создан"
+else
+    echo "Файл не создан"
+    exit 1
+fi
+
+ls -la
+
+rm -- "$filename"
+
+ls -la / > root_info.txt
+
+cat root_info.txt
+
+if [ -d "$dir" ]; then
+    for file in "$HOME"/r*; do
+        if [ -f "$file" ]; then
+            cp -i -- "$file" "$dir/"
+        fi
+    done
+else
+    echo "Каталог не существует"
+fi
+
+cd ..
+
+find . -type f -name "about.pdf"
